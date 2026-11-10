@@ -8,6 +8,7 @@ local widgets = {
     taglist         = require("modules.widgets.taglist"),
 	wifi			= require("modules.widgets.wifi"),
 	bluetooth		= require("modules.widgets.bluetooth"),
+	audio			= require("modules.widgets.audio"),
 	cos				= require("modules.widgets.cos")
 }
 

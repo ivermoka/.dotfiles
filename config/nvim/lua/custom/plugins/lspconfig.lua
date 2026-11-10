@@ -190,18 +190,17 @@ return {
 
           capabilities = capabilities,
         },
-
-        ts_ls = {
-          filetypes = {
-            'javascript',
-            'javascriptreact',
-            'typescript',
-            'typescriptreact',
-            'javascript.jsx',
-            'typescript.tsx',
-            'javascript.mjs',
-          },
+        angularls = {
+          filetypes = { 'typescript', 'html', 'htmlangular' },
+          on_attach = function(client)
+            -- angularls has no semantic tokens; let ts_ls own rename to avoid duplicate prompts
+            client.server_capabilities.renameProvider = false
+            client.server_capabilities.semanticTokensProvider = nil
+          end,
         },
+
+        -- ts_ls stays on typescript: it provides semantic tokens and TS features
+        ts_ls = {},
         jsonls = {},
         yamlls = {},
         html = {},
@@ -248,19 +247,15 @@ return {
         run_on_start = true,
       }
 
+      -- mason-lspconfig v2 ignores `handlers`; overrides must go through vim.lsp.config
+      -- BEFORE automatic_enable calls vim.lsp.enable.
+      for name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(name, server)
+      end
+
       require('mason-lspconfig').setup {
-        automatic_installation = true,
         automatic_enable = true,
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
       }
     end,
   },

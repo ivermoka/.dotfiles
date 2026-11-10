@@ -17,6 +17,29 @@ beautiful.init(gears.filesystem.get_configuration_dir() .. "gruvbox-theme/theme.
 local modules = require("modules")
 local settings = require("settings")
 local volume_widget = require("awesome-wm-widgets.pactl-widget.volume")
+
+-- Right click opens the rofi audio sink/source menu instead of the built-in popup
+local function make_volume_widget()
+	local w = volume_widget()
+	w:buttons(gears.table.join(
+		awful.button({}, 1, function()
+			volume_widget:toggle()
+		end),
+		awful.button({}, 2, function()
+			volume_widget:mixer()
+		end),
+		awful.button({}, 3, function()
+			modules.widgets.audio.show_menu()
+		end),
+		awful.button({}, 4, function()
+			volume_widget:inc()
+		end),
+		awful.button({}, 5, function()
+			volume_widget:dec()
+		end)
+	))
+	return w
+end
 local github_prs_widget = require("awesome-wm-widgets.github-prs-widget")
 local jira_widget = require("awesome-wm-widgets.jira-widget.jira")
 local cpu_widget = require("awesome-wm-widgets.cpu-widget.cpu-widget")
@@ -292,7 +315,7 @@ awful.screen.connect_for_each_screen(function(s)
 				},
 				{
 					-- System controls
-					volume_widget(),
+					make_volume_widget(),
 					modules.widgets.bluetooth.widget,
 					modules.widgets.wifi.widget,
 					modules.widgets.battery.create(),
@@ -379,6 +402,9 @@ local globalkeys = gears.table.join(
 	awful.key({ modkey }, "w", function()
 		modules.widgets.wifi.show_menu()
 	end, { description = "Show Wi-Fi menu", group = "Awesome" }),
+	awful.key({ modkey, "Shift" }, "v", function()
+		modules.widgets.audio.show_menu()
+	end, { description = "Show audio device menu", group = "Awesome" }),
 	awful.key({ modkey, "Shift" }, "b", function()
 		modules.widgets.bluetooth.show_menu()
 	end, { description = "Show bluetooth popup", group = "Awesome" }),
