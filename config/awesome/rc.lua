@@ -63,7 +63,7 @@ gears.timer.delayed_call(function()
 	end
 end)
 -- Lock on suspend/lid close (daemon has no window, so guard with pgrep).
-awful.spawn.with_shell("pgrep -u $USER -x xss-lock >/dev/null || xss-lock --transfer-sleep-lock -- dm-tool lock")
+awful.spawn.with_shell("pgrep -u $USER -x xss-lock >/dev/null || xss-lock --transfer-sleep-lock -- i3lock -n -c 000000")
 
 -- Disable X idle blanking/DPMS (avoids idle-triggered re-locks).
 awful.spawn.with_shell("xset s off -dpms")
