@@ -1,0 +1,12 @@
+{
+	"diagnostics": {
+		"globals": [
+			"awesome",
+			"client",
+			"screen",
+			"tag",
+			"root",
+			"mouse"
+		]
+	}
+}
