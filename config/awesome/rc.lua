@@ -16,35 +16,6 @@ beautiful.init(gears.filesystem.get_configuration_dir() .. "gruvbox-theme/theme.
 
 local modules = require("modules")
 local settings = require("settings")
-local volume_widget = require("awesome-wm-widgets.pactl-widget.volume")
-
--- Right click opens the rofi audio sink/source menu instead of the built-in popup
-local function make_volume_widget()
-	local w = volume_widget()
-	w:buttons(gears.table.join(
-		awful.button({}, 1, function()
-			volume_widget:toggle()
-		end),
-		awful.button({}, 2, function()
-			volume_widget:mixer()
-		end),
-		awful.button({}, 3, function()
-			modules.widgets.audio.show_menu()
-		end),
-		awful.button({}, 4, function()
-			volume_widget:inc()
-		end),
-		awful.button({}, 5, function()
-			volume_widget:dec()
-		end)
-	))
-	return w
-end
-local github_prs_widget = require("awesome-wm-widgets.github-prs-widget")
-local jira_widget = require("awesome-wm-widgets.jira-widget.jira")
-local cpu_widget = require("awesome-wm-widgets.cpu-widget.cpu-widget")
-local ram_widget = require("awesome-wm-widgets.ram-widget.ram-widget")
-local fs_widget = require("awesome-wm-widgets.fs-widget.fs-widget")
 local xrandr = require("modules.tools.xrandr")
 
 -- Set default apps
@@ -103,18 +74,6 @@ tag.connect_signal("request::default_layouts", function()
 		awful.layout.suit.tile,
 		awful.layout.suit.tile.left,
 		awful.layout.suit.tile.bottom,
-		-- awful.layout.suit.tile.top,
-		-- awful.layout.suit.fair,
-		-- awful.layout.suit.fair.horizontal,
-		-- awful.layout.suit.spiral,
-		-- awful.layout.suit.spiral.dwindle,
-		-- awful.layout.suit.max,
-		-- awful.layout.suit.max.fullscreen,
-		-- awful.layout.suit.magnifier,
-		-- awful.layout.suit.corner.nw,
-		-- awful.layout.suit.corner.ne,
-		-- awful.layout.suit.corner.sw,
-		-- awful.layout.suit.corner.se,
 	})
 end)
 
@@ -128,11 +87,6 @@ local function set_wallpaper(s)
 end
 -- Re-set wallpaper when a screen's geometry changes (e.g. different resolution)
 screen.connect_signal("property::geometry", set_wallpaper)
-
-local mytextclock = wibox.widget.textclock("%a %d %b  %R")
-mytextclock:buttons(gears.table.join(awful.button({}, 1, function()
-	modules.sidebar.toggle()
-end)))
 
 local mykeyboardlayout = awful.widget.keyboardlayout()
 local mypromptbox = awful.widget.prompt()
@@ -157,185 +111,7 @@ end)))
 
 awful.screen.connect_for_each_screen(function(s)
 	set_wallpaper(s)
-
-	-- Application groups and the Misc fallback are defined in modules/tools/tagnames.lua.
-	-- Buttons for taglist and taglist widget
-	local taglist_buttons = gears.table.join(
-		awful.button({}, 1, function(t)
-			t:view_only()
-		end),
-		awful.button({ modkey }, 1, function(t)
-			if client.focus then
-				client.focus:move_to_tag(t)
-			end
-		end),
-		awful.button({}, 2),
-		awful.button({}, 3, awful.tag.viewtoggle),
-		awful.button({ modkey }, 3, function(t)
-			if client.focus then
-				client.focus:toggle_tag(t)
-			end
-		end),
-		awful.button({}, 4, function(t)
-			awful.tag.viewnext(t.screen)
-		end),
-		awful.button({}, 5, function(t)
-			awful.tag.viewprev(t.screen)
-		end)
-	)
-	s.mytaglist = modules.widgets.taglist.new(s, taglist_buttons)
-
-	-- Layoutbox widget and buttons
-	s.mylayoutbox = awful.widget.layoutbox(s)
-	s.mylayoutbox:buttons(gears.table.join(
-		awful.button({}, 1, function()
-			awful.layout.inc(1)
-		end),
-		awful.button({}, 2, function()
-			awful.tag.togglemfpol()
-		end),
-		awful.button({}, 3, function()
-			awful.layout.inc(-1)
-		end),
-		awful.button({}, 4, function()
-			awful.layout.inc(1)
-		end),
-		awful.button({}, 5, function()
-			awful.layout.inc(-1)
-		end)
-	))
-
-	local tasklist_buttons = gears.table.join(
-		awful.button({}, 1, function(c)
-			if c == client.focus then
-				c.minimized = true
-			else
-				c.minimized = false
-				if not c:isvisible() and c.first_tag then
-					c.first_tag:view_only()
-				end
-				client.focus = c
-				c:raise()
-			end
-		end),
-		awful.button({}, 2, function(c)
-			-- c:kill()
-		end),
-		awful.button({}, 3, function(c)
-			modules.menus.clientmenu(c)
-		end),
-		awful.button({}, 4, function()
-			awful.client.focus.byidx(1)
-		end),
-		awful.button({}, 5, function()
-			awful.client.focus.byidx(-1)
-		end)
-	)
-
-	s.mytasklist = awful.widget.tasklist({
-		screen = s,
-		filter = awful.widget.tasklist.filter.currenttags,
-		buttons = tasklist_buttons,
-		layout = {
-			spacing = beautiful.tasklist_spacing or dpi(8),
-			layout = wibox.layout.flex.horizontal,
-		},
-		widget_template = {
-			{
-				id = "text_role",
-				align = "center",
-				widget = wibox.widget.textbox,
-			},
-			id = "background_role",
-			widget = wibox.container.background,
-		},
-	})
-	s.mytasklist:set_max_widget_size(dpi(200))
-
-	s.wibar = awful
-		.wibar({
-			position = "top",
-			screen = s,
-			height = dpi(24),
-			ontop = false,
-			bg = beautiful.colors.black .. "DD",
-		})
-		:setup({
-			{
-				-- Left widgets
-				layout = wibox.layout.fixed.horizontal,
-				modules.widgets.menu_button,
-				mypromptbox,
-				s.mylayoutbox,
-				s.mytaglist,
-				nextEmptyTag,
-			},
-			{
-				-- Center widgets
-				layout = wibox.layout.align.horizontal,
-				myseparator,
-				s.mytasklist,
-				myseparator,
-			},
-			{
-				-- Right widgets
-				layout = wibox.layout.fixed.horizontal,
-				spacing = dpi(16),
-				{
-					-- Optional: work, VPN, media
-					github_prs_widget({ reviewer = "ivermoka" }),
-					jira_widget({ host = "https://tietobanktech.atlassian.net" }),
-					modules.widgets.cos.widget,
-					modules.widgets.player.widget,
-					spacing = dpi(8),
-					layout = wibox.layout.fixed.horizontal,
-				},
-				{
-					-- System resources
-					{
-						wibox.widget.textbox("⚙️"),
-						cpu_widget(settings.resources.cpu),
-						spacing = dpi(4),
-						layout = wibox.layout.fixed.horizontal,
-					},
-					{
-						wibox.widget.textbox("🧮"),
-						ram_widget(settings.resources.ram),
-						spacing = dpi(4),
-						layout = wibox.layout.fixed.horizontal,
-					},
-					{
-						wibox.widget.textbox("💾"),
-						fs_widget(settings.resources.filesystem),
-						spacing = dpi(4),
-						layout = wibox.layout.fixed.horizontal,
-					},
-					spacing = dpi(8),
-					layout = wibox.layout.fixed.horizontal,
-				},
-				{
-					-- System controls
-					make_volume_widget(),
-					modules.widgets.bluetooth.widget,
-					modules.widgets.wifi.widget,
-					modules.widgets.battery.create(),
-					spacing = dpi(8),
-					layout = wibox.layout.fixed.horizontal,
-				},
-				{
-					-- Tray and clock
-					modules.widgets.tray.widget,
-					{
-						mytextclock,
-						right = dpi(12),
-						widget = wibox.container.margin,
-					},
-					spacing = dpi(8),
-					layout = wibox.layout.fixed.horizontal,
-				},
-			},
-			layout = wibox.layout.align.horizontal,
-		})
+	modules.menus.topbar(s, modkey, modules, mypromptbox, myseparator, nextEmptyTag)
 end)
 
 -- Set keys
@@ -370,10 +146,6 @@ local globalkeys = gears.table.join(
 
 	awful.key({ modkey, "Shift" }, "a", hotkeys_popup.show_help, { description = "Show help", group = "Awesome" }),
 
-	awful.key({ modkey }, "c", function()
-		modules.sidebar.toggle()
-	end, { description = "Open system info popup", group = "Awesome" }),
-
 	awful.key({ modkey }, "x", function()
 		awful.prompt.run({
 			prompt = "Run Lua code: ",
@@ -390,10 +162,6 @@ local globalkeys = gears.table.join(
 	awful.key({ modkey }, "q", function()
 		modules.widgets.tray.toggle()
 	end, { description = "Show system tray", group = "Awesome" }),
-
-	awful.key({ modkey, "Shift" }, "p", function()
-		modules.widgets.pomodoro.toggle()
-	end, { description = "Show/hide pomodoro timer", group = "Awesome" }),
 
 	awful.key({ modkey }, "b", function()
 		modules.widgets.battery.show_status()
@@ -488,8 +256,6 @@ local globalkeys = gears.table.join(
 	awful.key({ modkey }, "p", function()
 		awful.tag.togglemfpol()
 	end, { description = "Toggle master fill police", group = "Tag management" }),
-
-	--awful.key({ modkey,}, "`",     awful.tag.history.restore, {description = "Go to previous tag", group = "Tag management"}),
 
 	awful.key({ modkey }, "-", function()
 		awful.tag.incgap(-5)
